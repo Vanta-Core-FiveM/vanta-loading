@@ -1,0 +1,51 @@
+/* vanta-loading. Components and colours come from vanta.css; fonts are the system's (no downloads). */
+html, body { margin: 0; height: 100%; overflow: hidden; background: #07070a; }
+button { font-family: inherit; }
+
+.ld-bg {
+    position: fixed; inset: 0; background: url("../assets/images/1.png") center / cover no-repeat;
+    animation: ld-zoom 40s ease-in-out infinite alternate;
+}
+.ld-bg::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(90deg, rgba(7, 7, 10, 0.92) 0%, rgba(7, 7, 10, 0.55) 45%, rgba(7, 7, 10, 0.25) 100%),
+        linear-gradient(0deg, rgba(7, 7, 10, 0.95) 0%, transparent 40%);
+}
+@keyframes ld-zoom { to { transform: scale(1.08); } }
+
+.ld {
+    position: fixed; inset: 0; padding: 7vh 5vw; display: grid; gap: 24px;
+    grid-template-columns: 1fr auto; grid-template-rows: 1fr auto;
+}
+.ld__head { align-self: start; max-width: 640px; }
+.ld__name {
+    margin: 6px 0 10px; font-size: clamp(40px, 6vw, 84px); font-weight: 800; letter-spacing: -0.03em; line-height: 0.95;
+    background: linear-gradient(120deg, #fff 30%, var(--v-accent-hi)); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.ld__tagline { margin: 0; font-size: 17px; max-width: 520px; }
+
+.ld__keys { align-self: start; width: 300px; padding: 16px; display: grid; gap: 12px; }
+.ld__keygrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+.ld__key { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--v-text-2); min-width: 0; }
+.ld__key span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.ld__foot { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto; gap: 20px; align-items: end; }
+.ld__tip { display: flex; gap: 12px; align-items: center; padding: 14px 16px; min-height: 64px; }
+.ld__tip p { margin: 0; font-size: 14px; transition: opacity 0.35s var(--v-ease); }
+.ld__tip p.is-fading { opacity: 0; }
+.ld__tipicon { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; color: #fff; background: var(--v-accent); }
+.ld__tipicon svg { width: 18px; height: 18px; }
+
+.ld__row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 13px; }
+.ld__bar { height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.ld__bar i {
+    display: block; height: 100%; width: 0; border-radius: inherit; transition: width 0.4s var(--v-ease);
+    background: linear-gradient(90deg, var(--v-accent), var(--v-accent-hi)); box-shadow: 0 0 16px var(--v-accent-glow);
+}
+.ld__mute { height: 36px; }
+
+@media (max-width: 900px) {
+    .ld { grid-template-columns: 1fr; padding: 24px 16px; }
+    .ld__keys { display: none; }
+    .ld__foot { grid-template-columns: 1fr; }
+}

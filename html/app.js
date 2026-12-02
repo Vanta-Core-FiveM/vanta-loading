@@ -1,108 +1,93 @@
-const { ref } = Vue
+// vanta-loading: shows the server's text (handed over by server/main.lua from config.lua) and the loading
+// progress FiveM reports. All text is set as text. No external scripts, fonts or images.
+(() => {
+    const $ = (id) => document.getElementById(id);
 
-// Customize language for dialog menus and carousels here
+    // What the server sent (window.nuiHandoverData), or sample text in a normal browser
+    const fallback = {
+        serverName: 'Vanta Core',
+        tagline: 'Loading the city. Hang tight, this only takes a moment.',
+        tips: ['Hold F1 for the radial menu.', 'Press TAB for your inventory and HOME for the scoreboard.', 'L locks and unlocks your vehicle.'],
+        tipInterval: 7,
+        keybinds: [{ key: 'TAB', label: 'Inventory' }, { key: 'F1', label: 'Radial menu' }, { key: 'M', label: 'Phone' }, { key: 'HOME', label: 'Scoreboard' }, { key: 'L', label: 'Vehicle locks' }, { key: 'G', label: 'Engine' }],
+        music: false,
+        musicVolume: 0.05,
+        playerName: 'Preview <b>Player</b>',
+    };
+    const handover = window.nuiHandoverData && window.nuiHandoverData.vantaLoading ? window.nuiHandoverData : null;
+    const cfg = handover || fallback;
+    const text = (v, max) => String(v == null ? '' : v).slice(0, max || 300);
 
-const load = Vue.createApp({
-  setup () {
-    return {
-      CarouselText1: 'You can add/remove items, vehicles, jobs & gangs through the shared folder.',
-      CarouselSubText1: 'Photo captured by: Markyoo#8068',
-      CarouselText2: 'Adding additional player data can be achieved by modifying the qb-core player.lua file.',
-      CarouselSubText2: 'Photo captured by: ihyajb#9723',
-      CarouselText3: 'All server-specific adjustments can be made in the config.lua files throughout the build.',
-      CarouselSubText3: 'Photo captured by: FLAPZ[INACTIV]#9925',
-      CarouselText4: 'For additional support please join our community at discord.gg/qbcore',
-      CarouselSubText4: 'Photo captured by: Robinerino#1312',
+    $('serverName').textContent = text(cfg.serverName, 60);
+    document.title = text(cfg.serverName, 60);
+    $('tagline').textContent = text(cfg.tagline);
+    $('welcome').textContent = cfg.playerName ? `Welcome, ${text(cfg.playerName, 32)}` : 'Welcome';
 
-      DownloadTitle: 'Downloading QBCore Server',
-      DownloadDesc: "Hold tight while we begin downloading all the resources/assets required to play on QBCore Server. \n\nAfter download has been finished successfully, you'll be placed into the server and this screen will disappear. Please don't leave or turn off your PC. ",
+    const keys = $('keys');
+    (Array.isArray(cfg.keybinds) ? cfg.keybinds : []).slice(0, 16).forEach((k) => {
+        const row = document.createElement('div');
+        row.className = 'ld__key';
+        const cap = document.createElement('span');
+        cap.className = 'v-kbd';
+        cap.textContent = text(k.key, 6);
+        const label = document.createElement('span');
+        label.textContent = text(k.label, 40);
+        row.append(cap, label);
+        keys.appendChild(row);
+    });
+    if (!keys.children.length) keys.parentElement.style.display = 'none';
 
-      SettingsTitle: 'Settings',
-      AudioTrackDesc1: 'When disabled the current audio-track playing will be stopped.',
-      AutoPlayDesc2: 'When disabled carousel images will stop cycling and remain on the last shown.',
-      PlayVideoDesc3: 'When disabled video will stop playing and remain paused.',
+    // Tips, one after another
+    const tips = (Array.isArray(cfg.tips) ? cfg.tips : []).map((t) => text(t));
+    let tipIndex = 0;
+    const showTip = () => {
+        if (!tips.length) { $('tip').parentElement.style.visibility = 'hidden'; return; }
+        const p = $('tip');
+        p.classList.add('is-fading');
+        setTimeout(() => {
+            p.textContent = tips[tipIndex % tips.length];
+            tipIndex += 1;
+            p.classList.remove('is-fading');
+        }, 350);
+    };
+    showTip();
+    setInterval(showTip, Math.max(3, Number(cfg.tipInterval) || 7) * 1000);
 
-      KeybindTitle: 'Default Keybinds',
-      Keybind1: 'Open Inventory',
-      Keybind2: 'Cycle Proximity',
-      Keybind3: 'Open Phone',
-      Keybind4: 'Toggle Seat Belt',
-      Keybind5: 'Open Target Menu',
-      Keybind6: 'Radial Menu',
-      Keybind7: 'Open Hud Menu',
-      Keybind8: 'Talk Over Radio',
-      Keybind9: 'Open Scoreboard',
-      Keybind10: 'Vehicle Locks',
-      Keybind11: 'Toggle Engine',
-      Keybind12: 'Pointer Emote',
-      Keybind13: 'Keybind Slots',
-      Keybind14: 'Hands Up Emote',
-      Keybind15: 'Use Item Slots',
-      Keybind16: 'Cruise Control',
+    // Progress from FiveM's loading events
+    const PHASES = { INIT_CORE: 'Starting up', INIT_BEFORE_MAP_LOADED: 'Loading the map', MAP: 'Loading the map', INIT_AFTER_MAP_LOADED: 'Loading the city', INIT_SESSION: 'Joining the session' };
+    let shown = 0;
+    const setProgress = (fraction) => {
+        const pct = Math.max(shown, Math.min(100, Math.round((Number(fraction) || 0) * 100)));
+        shown = pct;
+        $('bar').style.width = `${pct}%`;
+        $('pct').textContent = `${pct}%`;
+    };
+    window.addEventListener('message', (e) => {
+        const d = e.data || {};
+        if (d.eventName === 'loadProgress') setProgress(d.loadFraction);
+        if (d.eventName === 'startInitFunctionOrder' && PHASES[d.type]) $('phase').textContent = PHASES[d.type];
+        if (d.eventName === 'startDataFileEntries') $('phase').textContent = 'Loading game files';
+    });
 
-      firstap: ref(true),
-      secondap: ref(true),
-      thirdap: ref(true),
-      firstslide: ref(1),
-      secondslide: ref('1'),
-      thirdslide: ref('5'),
-      audioplay: ref(true),
-      playvideo: ref(true),
-      download: ref(true),
-      settings: ref(false),
-    }
-  }
-})
-
-load.use(Quasar, { config: {} })
-load.mount('#loading-main')
-
-var audio = document.getElementById("audio");
-audio.volume = 0.05;
-
-function audiotoggle() {
-    var audio = document.getElementById("audio");
-    if (audio.paused) {
-        audio.play();
+    // Music (players can turn it off; remembered while the screen is up)
+    const audio = $('audio');
+    const mute = $('mute');
+    const setMusic = (on) => {
+        mute.textContent = on ? 'Music on' : 'Music off';
+        if (on) audio.play().catch(() => { mute.textContent = 'Music off'; });
+        else audio.pause();
+    };
+    if (cfg.music) {
+        audio.volume = Math.max(0, Math.min(1, Number(cfg.musicVolume) || 0));
+        setMusic(true);
+        mute.addEventListener('click', () => setMusic(audio.paused));
     } else {
-        audio.pause();
+        mute.style.display = 'none';
     }
-}
 
-function videotoggle() {
-    var video = document.getElementById("video");
-    if (video.paused) {
-        video.play();
-    } else {
-        video.pause();
+    if (!handover) {
+        // Browser preview: fake progress
+        let f = 0;
+        const t = setInterval(() => { f += 0.07; setProgress(f); if (f >= 1) clearInterval(t); }, 600);
     }
-}
-
-let count = 0;
-let thisCount = 0;
-
-const handlers = {
-    startInitFunctionOrder(data) {
-        count = data.count;
-    },
-
-    initFunctionInvoking(data) {
-        document.querySelector(".thingy").style.left = "0%";
-        document.querySelector(".thingy").style.width = (data.idx / count) * 100 + "%";
-    },
-
-    startDataFileEntries(data) {
-        count = data.count;
-    },
-
-    performMapLoadFunction(data) {
-        ++thisCount;
-
-        document.querySelector(".thingy").style.left = "0%";
-        document.querySelector(".thingy").style.width = (thisCount / count) * 100 + "%";
-    },
-};
-
-window.addEventListener("message", function (e) {
-    (handlers[e.data.eventName] || function () {})(e.data);
-});
+})();

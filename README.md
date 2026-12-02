@@ -1,46 +1,63 @@
-## Preview
-<div align="middle">
-    <img width="auto" src="https://user-images.githubusercontent.com/91661118/154784761-d9e1a3de-3f34-47dc-afc2-0aecb6d17042.png"/>
-</div>
+# vanta-loading
 
-<br>
+Loading screen for [Vanta Core](https://github.com/Vanta-Core-FiveM/vanta-core) in the Vanta look. Forked from
+qb-loading.
 
-![ezgif com-gif-maker](https://user-images.githubusercontent.com/91661118/154891228-1fffbd8c-8b07-4175-bd25-fbfbd7e3ed38.gif)
+- Your server name, a tagline and "Welcome, *name*" over a slow-zooming background picture.
+- Tips that change every few seconds, and the default keys as key caps.
+- A progress bar fed by FiveM's own loading events, with what it's loading.
+- Quiet background music the player can turn off.
+- Everything is bundled: system fonts, no external scripts, fonts, icons or CDNs.
 
-<br>
+## Requirements
 
-## Key Features
-<div align="middle">
-    <img width="auto" src="https://user-images.githubusercontent.com/91661118/154636617-a2ad4c09-4b60-4438-832a-ed1c505b52ea.png"/>
-</div>
+- [vanta-multicharacter](https://github.com/Vanta-Core-FiveM/vanta-multicharacter) (or anything else that calls
+  `ShutdownLoadingScreenNui()` when the player is ready). The screen stays up until then
+  (`loadscreen_manual_shutdown`); vanta-core also closes it when a character loads.
 
-* #### Bridge does not show while loading into server
-* #### Choose between an image carousel or video parallax
-* #### With ease customization with comments throughout instructions/information
-* #### Unique dialog menus and carousel texts
-* #### Unique default keybind carousel
-* #### Video pause and unpause toggle switch
-* #### Audio pause and unpause toggle switch
-* #### Autoplay carousel images toggle switch
+## Installation
 
-<br>
+Put this folder in your `resources` directory and add it early in your config:
 
-## Change to Carousel or Video
-<div align="middle">
-    <img width="auto" src="https://user-images.githubusercontent.com/91661118/154641230-17b3da6f-e731-472c-8447-d280d2d28c82.png"/>
-</div>
+```cfg
+ensure vanta-loading
+```
 
-* #### Simply locate the HTML file found in: "html/index.html" exactly as shown underneath 
+Remove `qb-loading` if you had it (this resource also answers to that name). Only one loading screen can run.
 
-![msedge_JyZqs9qYOF](https://user-images.githubusercontent.com/91661118/154891153-7b8a9e0b-5d89-460f-af4b-409e5105c229.gif)
+Everything you'd want to change is in `config.lua`: `Config.ServerName`, `Config.Tagline`, `Config.Tips`,
+`Config.Keybinds`, `Config.Music`, `Config.MusicVolume`, `Config.ShowPlayerName`. The server hands this to the
+screen as each player connects (`deferrals.handover`), so there's nothing to edit in `html/`. Swap
+`assets/images/1.png` (background) and `assets/audio/noncopyright.mp3` (music) for your own.
 
-<br>
+## Security
 
-## Change Language
-<div align="middle">
-    <img width="auto" src="https://user-images.githubusercontent.com/91661118/154641827-fd6d3ced-9d9c-43fb-9b20-440d7ff562b0.png"/>
-</div>
+### Changes from qb-loading
 
-* #### Simply locate the Javascript file found in: "html/app.js" exactly as shown underneath
-![msedge_KLht2xu4CO](https://user-images.githubusercontent.com/91661118/154890941-5bc9db8f-6f15-4cb0-a7b3-1aa60a7d0824.gif)
+1. **The loading screen ran code from five outside sites:** jQuery (Google), Vue and Quasar (jsDelivr, with Vue
+   unpinned as `vue@3`), Font Awesome Pro and Google Fonts. Every player's game loaded whatever those sites
+   served at that moment, so a hijacked or changed package would run in every client's loading screen, and every
+   player's IP was sent to those sites. Now everything is in the resource, and the page uses system fonts.
+2. The Font Awesome Pro kit link was another project's licence, used without one.
+3. Text (server name, tips, keys) was hard-coded in the page, and the player's name is now cleaned on the server
+   and set as text, never as HTML.
+4. Removed the 1.8 MB video nobody saw (it was commented out), the QBCore logo and the key images.
 
+## Testing
+
+```sh
+lua tools/test_server.lua
+```
+
+24 checks: the handover (config text, the cleaned player name, music settings, only expected fields), no
+`http(s)://` or `@import` anywhere in the page, no `innerHTML`, every asset the page uses exists and is in the
+manifest, and manual shutdown is on.
+
+## Credits
+
+Based on qb-loading by Kakarot and the QBCore Framework team; their history is kept in this repository's git log.
+Background picture and music from qb-loading.
+
+## License
+
+GPL-3.0, like qb-loading (see LICENSE).
